@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin</title>
+<style>
+  :root {
+    --bg: #fafaf9; --card: #ffffff; --raised: #f2f1ee; --line: rgba(28, 25, 23, 0.08); --line-strong: rgba(28, 25, 23, 0.16);
+    --text: #1c1917; --text-2: #57534e; --muted: #78716c;
+    --pencil: #b3412c; --pencil-soft: rgba(179, 65, 44, 0.10);
+    --ok: #16a34a; --bad: #dc2626;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --serif: Georgia, Cambria, "Times New Roman", serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--sans); }
+  button, input, textarea { font: inherit; color: inherit; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  header { position: sticky; top: 0; z-index: 2; height: 56px; display: flex; align-items: center; gap: 24px; padding: 0 32px;
+           background: rgba(250, 250, 249, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand svg { color: var(--pencil); }
+  form.folder { display: flex; gap: 8px; flex: 1; max-width: 560px; }
+  .field { flex: 1; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+           font-family: var(--mono); font-size: 12px; color: var(--text-2); outline: none; transition: border-color 150ms var(--ease); }
+  .field:focus { border-color: var(--line-strong); color: var(--text); }
+  .btn2 { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); cursor: pointer;
+          transition: background-color 150ms var(--ease); }
+  .btn2:hover { background: var(--raised); }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 32px 96px; }
+  .ask { position: relative; max-width: 720px; }
+  .ask textarea { width: 100%; min-height: 56px; max-height: 200px; resize: none; padding: 16px 96px 16px 20px; border-radius: 12px;
+                  border: 1px solid var(--line-strong); background: var(--card); font-size: 16px; line-height: 24px; outline: none;
+                  box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+  .ask textarea:focus { border-color: rgba(28,25,23,0.32); box-shadow: 0 0 0 4px rgba(28,25,23,0.05); }
+  .ask textarea::placeholder { color: var(--muted); }
+  .ask button { position: absolute; right: 10px; top: 10px; height: 36px; padding: 0 16px; border-radius: 8px; border: 0; cursor: pointer;
+                background: var(--text); color: #fafaf9; font-weight: 500; transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+  .ask button:hover { background: #000; } .ask button:active { transform: scale(0.98); }
+  .ask button:disabled { background: var(--muted); cursor: default; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .ask .under { margin-top: 12px; color: var(--muted); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+  kbd { font-family: var(--mono); font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line-strong);
+        border-bottom-width: 2px; background: var(--card); color: var(--text-2); }
+
+  .empty { margin-top: 96px; max-width: 560px; }
+  .empty h1 { font: 400 32px/1.15 var(--serif); margin: 0 0 12px; letter-spacing: -0.01em; }
+  .empty p { color: var(--text-2); margin: 0; font-size: 15px; line-height: 24px; }
+
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; padding: 40px 0; border-bottom: 1px solid var(--line);
+           animation: enter 400ms var(--ease) both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+  .q { font-size: 20px; line-height: 28px; font-weight: 500; margin: 0 0 16px; }
+  .a { font: 17px/28px var(--serif); color: var(--text); max-width: 640px; }
+  .a p { margin: 0 0 16px; } .a ul, .a ol { margin: 0 0 16px; padding-left: 24px; } .a li { margin-bottom: 6px; }
+  .a code { font: 14px var(--mono); background: var(--raised); padding: 1px 4px; border-radius: 4px; }
+  .a strong { font-weight: 600; }
+  .a.wait { font: 14px/20px var(--sans); color: var(--muted); }
+  .a .err { font: 14px/20px var(--sans); color: var(--bad); }
+  sup.cite { font: 500 11px/1 var(--mono); color: var(--pencil); padding: 0 2px; cursor: pointer; border-radius: 3px; vertical-align: 6px;
+             transition: background-color 150ms var(--ease); }
+  sup.cite:hover, sup.cite.on { background: var(--pencil-soft); }
+
+  .margin h3 { font-size: 13px; font-weight: 500; color: var(--muted); margin: 6px 0 12px; }
+  .note { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 8px; padding: 12px; margin: 0 -12px 4px; border-radius: 10px;
+          cursor: pointer; transition: background-color 150ms var(--ease); }
+  .note:hover, .note.on { background: var(--raised); }
+  .note .n { font: 500 12px/20px var(--mono); color: var(--pencil); }
+  .note .file { font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note .file b { font-weight: 500; color: var(--text); }
+  .note .lines { font: 11px/16px var(--mono); color: var(--muted); }
+  .note .ex { grid-column: 2; margin-top: 6px; font-size: 13px; line-height: 20px; color: var(--text-2); white-space: pre-wrap; word-break: break-word;
+              display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .note.open .ex { -webkit-line-clamp: unset; display: block; }
+  mark { background: none; color: var(--text); box-shadow: inset 0 -2px 0 rgba(179, 65, 44, 0.45); }
+
+  @media (max-width: 900px) {
+    .entry { grid-template-columns: 1fr; gap: 24px; } header { padding: 0 16px; gap: 12px; } main { padding: 32px 16px 64px; }
+    .status span.long { display: none; } form.folder { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+    Margin
+  </div>
+  <form class="folder" id="ff"><input class="field" id="folder" spellcheck="false" aria-label="Folder of notes"><button class="btn2">Index</button></form>
+  <div class="status"><span class="dot" id="dot"></span><span class="long num" id="counts"></span><span id="model"></span></div>
+</header>
+<main>
+  <form class="ask" id="af">
+    <textarea id="q" rows="1" placeholder="Ask your notes a question" aria-label="Question"></textarea>
+    <button id="go">Ask</button>
+    <div class="under"><kbd>Enter</kbd> to ask <span style="width:8px"></span><kbd>Shift</kbd><kbd>Enter</kbd> for a new line</div>
+  </form>
+  <section class="empty" id="empty">
+    <h1 id="emptyTitle">Ask anything your notes can answer</h1>
+    <p id="emptyText">Every answer cites the passages it came from, shown in the margin beside it. Nothing leaves this PC: search runs here and the model runs in Ollama.</p>
+  </section>
+  <div id="thread"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STOP = new Set("a an and are as at be but by can do does for from has have how i if in into is it its me my no not of on or our so that the their them then there these they this to was we what when where which who why will with you your".split(" "));
+
+async function status() {
+  const s = await (await fetch("/api/status")).json();
+  $("folder").value ||= s.folder || "";
+  $("counts").textContent = s.files != null ? `${s.files.toLocaleString()} files · ${s.passages.toLocaleString()} passages ·` : "";
+  const up = s.models && s.models.includes(s.model);
+  $("dot").className = "dot " + (up ? "ok" : "bad");
+  $("model").textContent = s.models == null ? "Ollama is not running" : up ? s.model : `${s.model} not installed`;
+  $("emptyTitle").textContent = `Ask anything in ${s.folder ? s.folder.split(/[\\/]/).pop() : "your notes"}`;
+}
+
+// Small markdown: paragraphs, lists, **bold**, `code`, and [n] citations.
+function render(md, n) {
+  const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, list) => list.split(",").map(x => x.trim())
+      .filter(x => +x >= 1 && +x <= n).map(x => `<sup class="cite" data-n="${x}">${x}</sup>`).join("") || m);
+  return md.trim().split(/\n\s*\n/).map(block => {
+    const lines = block.split("\n");
+    if (lines.every(l => /^\s*[-*]\s+/.test(l))) return "<ul>" + lines.map(l => `<li>${inline(l.replace(/^\s*[-*]\s+/, ""))}</li>`).join("") + "</ul>";
+    if (lines.every(l => /^\s*\d+[.)]\s+/.test(l))) return "<ol>" + lines.map(l => `<li>${inline(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>`).join("") + "</ol>";
+    return `<p>${lines.map(inline).join("<br>")}</p>`;
+  }).join("");
+}
+
+function highlight(text, q) {
+  const words = q.toLowerCase().match(/[a-z0-9][a-z0-9_-]*/g)?.filter(w => !STOP.has(w) && w.length > 2) || [];
+  let html = esc(text.replace(/\*\*|__|^#{1,6}\s+/gm, ""));
+  if (words.length) html = html.replace(new RegExp(`\\b(${words.map(w => w.replace(/[-]/g, "\\-")).join("|")})`, "gi"), "<mark>$1</mark>");
+  return html;
+}
+
+function notes(sources, q) {
+  if (!sources.length) return `<h3>Sources</h3><div style="color:var(--muted);font-size:13px">No passage matched</div>`;
+  return `<h3>Sources</h3>` + sources.map((s, i) => {
+    const parts = s.file.split("/"), name = parts.pop();
+    return `<div class="note" data-n="${i + 1}" title="Click to expand"><span class="n">${i + 1}</span>
+      <div><div class="file">${parts.length ? esc(parts.join("/")) + "/" : ""}<b>${esc(name)}</b></div>
+      <div class="lines">lines ${s.lines[0]}–${s.lines[1]}</div></div>
+      <div class="ex">${highlight(s.text, q)}</div></div>`;
+  }).join("");
+}
+
+async function ask(q) {
+  $("empty").remove?.();
+  const entry = document.createElement("article");
+  entry.className = "entry";
+  entry.innerHTML = `<div><h2 class="q"></h2><div class="a wait">Finding passages</div></div><aside class="margin"></aside>`;
+  entry.querySelector(".q").textContent = q;
+  $("thread").prepend(entry);
+  const a = entry.querySelector(".a"), margin = entry.querySelector(".margin");
+  const link = n => entry.querySelectorAll(`[data-n="${n}"]`);
+  entry.addEventListener("mouseover", e => { const t = e.target.closest("[data-n]"); if (t) link(t.dataset.n).forEach(x => x.classList.add("on")); });
+  entry.addEventListener("mouseout", e => { const t = e.target.closest("[data-n]"); if (t) link(t.dataset.n).forEach(x => x.classList.remove("on")); });
+  entry.addEventListener("click", e => {
+    const t = e.target.closest("[data-n]"); if (!t) return;
+    const note = margin.querySelector(`.note[data-n="${t.dataset.n}"]`);
+    note.classList.toggle("open", t.classList.contains("note") ? undefined : true);
+    if (!t.classList.contains("note")) note.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+
+  let text = "", count = 0;
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const m = JSON.parse(line);
+        if (m.sources) { count = m.sources.length; margin.innerHTML = notes(m.sources, q); a.textContent = count ? `Reading ${count} passages` : ""; }
+        if (m.t) { text += m.t; a.className = "a"; a.innerHTML = render(text, count); }
+        if (m.error) { a.className = "a"; a.innerHTML = render(text, count) + `<p class="err">${esc(m.error)}</p>`; }
+      }
+    }
+  } catch (err) { a.className = "a"; a.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+}
+
+const q = $("q"), go = $("go");
+q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = q.scrollHeight + 2 + "px"; });
+q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("af").requestSubmit(); } });
+$("af").onsubmit = async e => {
+  e.preventDefault();
+  const text = q.value.trim(); if (!text || go.disabled) return;
+  q.value = ""; q.style.height = ""; go.disabled = true;
+  await ask(text); go.disabled = false; q.focus();
+};
+$("ff").onsubmit = async e => {
+  e.preventDefault();
+  $("counts").textContent = "Indexing ·";
+  const r = await fetch("/api/index?path=" + encodeURIComponent($("folder").value.trim()));
+  if (!r.ok) $("counts").textContent = (await r.json()).error + " ·";
+  else status();
+};
+status(); q.focus();
+</script>
+</body>
+</html>
